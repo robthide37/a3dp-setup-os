@@ -51,6 +51,8 @@ list. Both were rescaled so they agree either way.
 | `euclid preflight` | 450,100 (overwritten at runtime to dock−150, dock+150) | dock_x − 150, dock_y + 150 | **296,120** |
 | `euclid center` | 262.5,262.5 | bed centre | **225,225** |
 | `euclid` post-`G28 X` retract move | `G0 X490` | travel_max − 45 | **`G0 X405`** |
+| `euclid.cfg [bed_mesh]` (shipped, **not** included by printer.cfg) | 30,5 → 505,520 + 5×5 faulty grid at 15/134/253/371/490 (20×20 boxes) | same mesh rule / same proportional grid scale | **30,5 → 430,445**, grid ×0.85714 |
+| `save_variables.cfg dock_x` | 531 | saved variable wins over the macro default at runtime (`EuclidProbe` reads `svv.dock_x`) | **446** |
 | `START_PRINT` prime path (webui_macros) | `X534` → `Y-38` → `X510` → `X237 Y100` | X534 = travel_max − 1; Y−38 = Ymin + 2 (unchanged); X510 = travel_max − 25; X237 = bed centre − 25 | **`X449` → `Y-38` → `X425` → `X200 Y100`** |
 | `PAUSE` park, `LINE_PURGE`, `PRINT_END`, timelapse | derived at runtime from `axis_maximum`, or fixed points < 450 (purge_x 20 + 120, X0/Y0, X5/Y5) | already geometry-independent | unchanged |
 | SAVE_CONFIG `[bed_mesh default]` | 525 extent (min 30, max 505,520) | a saved mesh cannot be rescaled — it describes a different plate | **removed** from the shipped profile (unit must mesh its own bed) |
@@ -60,6 +62,10 @@ list. Both were rescaled so they agree either way.
 
 Derived (above, from the parent config + the stated geometry change): every
 coordinate except the three physical switch positions.
+`tests/test_profile_coordinates.py` also audits files that ship but are **not**
+reachable through `printer.cfg` includes — that is how the dormant
+`euclid.cfg [bed_mesh]` (a full 525 mesh) was found after the first pass: a
+dormant file is a landmine, not a harmless leftover.
 
 **Must be measured on the unit before the first QGL/mesh** (recorded in the task
 card when the unit is commissioned):

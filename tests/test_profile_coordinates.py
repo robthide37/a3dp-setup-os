@@ -268,7 +268,78 @@ def check_profile(name, pdir):
             if not (0.0 <= p[0] <= bed_x and 0.0 <= p[1] <= bed_y):
                 problems.append("%s: safe_z_home (%.1f,%.1f) off the plate" % (name, p[0], p[1]))
 
+    audit_orphan_files(name, pdir, off, (xmin, xmax, ymin, ymax),
+                       bed_x, bed_y, problems)
+
     return problems, off
+
+
+def _reachable(cfg):
+    """Files reachable from printer.cfg through [include] (paths relative to their own dir)."""
+    seen, todo = set(), [cfg]
+    while todo:
+        f = todo.pop()
+        if f in seen or not os.path.exists(f):
+            continue
+        seen.add(f)
+        for line in open(f, encoding="utf-8", errors="replace"):
+            line = line.split("#", 1)[0].strip()
+            if line.startswith("[include") and line.endswith("]"):
+                todo.append(os.path.join(os.path.dirname(f),
+                                         line[len("[include"):-1].strip()))
+    return seen
+
+
+def audit_orphan_files(name, pdir, off, limits, bed_x, bed_y, problems):
+    """Shipped-but-not-included configs must not carry another build's numbers.
+
+    A dormant file is a landmine: enable it later (Euclid probe, a hand deploy)
+    and the 525/450 mismatch is back. Coordinates are checked standalone, with
+    the profile's own axis limits and probe offset.
+    """
+    xmin, xmax, ymin, ymax = limits
+    cfg = os.path.join(pdir, "config", "printer.cfg")
+    live = _reachable(cfg)
+    for path in sorted(glob.glob(os.path.join(pdir, "config", "**", "*.cfg"), recursive=True)):
+        if path in live:
+            continue
+        secs = _sections(_read(path))
+        tag = "%s/%s" % (name, os.path.relpath(path, os.path.join(pdir, "config")))
+
+        def chk(label, x, y):
+            tx, ty = x - off[0], y - off[1]
+            if not (0.0 <= x <= bed_x and 0.0 <= y <= bed_y):
+                problems.append("%s: %s (%.1f,%.1f) off the %.0fx%.0f plate"
+                                % (tag, label, x, y, bed_x, bed_y))
+            if not (xmin <= tx <= xmax and ymin <= ty <= ymax):
+                problems.append("%s: %s toolhead (%.1f,%.1f) outside travel"
+                                % (tag, label, tx, ty))
+
+        if "bed_mesh" in secs:
+            bm = secs["bed_mesh"]
+            mn = _floats(bm.get("mesh_min", ""))
+            mx = _floats(bm.get("mesh_max", ""))
+            if mn and mx:
+                chk("bed_mesh min", mn[0], mn[1])
+                chk("bed_mesh max", mx[0], mx[1])
+            i = 1
+            while ("faulty_region_%d_min" % i) in bm:
+                a = _floats(bm["faulty_region_%d_min" % i])
+                b = _floats(bm["faulty_region_%d_max" % i])
+                if a and b and (a[0] < 0 or a[1] < 0):
+                    problems.append("%s: faulty_region_%d starts off the plate" % (tag, i))
+                i += 1
+        if "quad_gantry_level" in secs and "points" in secs["quad_gantry_level"]:
+            for pt in _pairs(secs["quad_gantry_level"]["points"]):
+                if len(pt) >= 2:
+                    chk("qgl point", pt[0], pt[1])
+        if "axis_twist_compensation" in secs:
+            atc = secs["axis_twist_compensation"]
+            mn = _floats(atc.get("mesh_min", ""))
+            mx = _floats(atc.get("mesh_max", ""))
+            if mn and mx:
+                chk("axis_twist_compensation min", mn[0], mn[1])
+                chk("axis_twist_compensation max", mx[0], mx[1])
 
 
 def main():

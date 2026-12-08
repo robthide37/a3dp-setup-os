@@ -31,8 +31,20 @@ Reproduced in a parse sandbox on the unit (config parsed, all objects loaded,
 `[cartographer] Loaded Cartographer3D Plugin version 1.10.1 using KalicoAdapters`,
 then the traceback above). This is the defect fixed in image v0.1.4: the image
 installs the plugin from **git `be45bdd`** (`= 1.10.1 + 2 commits`, the tree the
-live Rift runs as `1.10.1.post2`) instead of PyPI. The current `.92` card is
-v0.1.0-era, so **before a probe is plugged into `.92`, bump the plugin**:
+live Rift runs as `1.10.1.post2`) instead of PyPI. Verified on the same unit the
+same day, without touching its live venv (plugin installed to a scratch dir and
+put first on `PYTHONPATH`):
+
+```
+[cartographer] Loaded Cartographer3D Plugin version 1.11.0b1 using KalicoAdapters
+horizontal_move_z = 10      # quad_gantry_level
+horizontal_move_z = 3       # bed_mesh
+horizontal_move_z = 5       # axis_twist_compensation  <- this line is the fix
+```
+
+i.e. the **a3dp-450 profile, ATC enabled, loads clean on `be45bdd`** and fails only
+on PyPI 1.10.1. The current `.92` card is v0.1.0-era, so **before a probe is
+plugged into `.92`, bump the plugin**:
 
 ```
 git clone https://github.com/Cartographer3D/cartographer3d-plugin.git /home/pi/cartographer3d-plugin

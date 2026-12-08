@@ -179,10 +179,14 @@ rm -f /etc/nginx/sites-enabled/default
 
 # ---- Crowsnest (camera) — UNATTENDED; exit-1 after successful install is a
 # known deviation (see file header), tolerated. ----
-# Installer runs as pi via inner sudo (live-validated flow, runbook #5):
-#   pi$ sudo CROWSNEST_UNATTENDED=1 make install  -> SUDO_USER=pi passes the
-# installer's not-as-root guard. Direct root run or `sudo -u pi make` sets
-# SUDO_USER=root/unset and aborts (CI failures 2026-11-13).
+# Preferred flow (live-validated, runbook #5): run as pi via inner sudo so the
+# installer sees SUDO_USER=pi and passes its not-as-root guard.
+# Fallback: some build hosts cannot elevate a setuid sudo inside the chroot —
+# an emulated arm64 rootfs (qemu-user + binfmt) reports "sudo: effective uid is
+# not 0" and the whole stage dies at the service-file check below. The same
+# install works when make runs as root with SUDO_USER=pi exported: the
+# installer's own `sudo -u pi` calls are no-ops for root, so ownership is
+# unchanged.
 # Root-run installers/venvs above leave root-owned dirs under /home/pi;
 # crowsnest creates ~/printer_data/systemd AS PI and dies on root-owned dirs
 # (CI failure 2026-11-13). Normalize before it runs.
@@ -192,6 +196,15 @@ chown -R pi:pi /home/pi/crowsnest
 sudo -u pi bash -c "cd /home/pi/crowsnest && \
   sudo CROWSNEST_UNATTENDED=1 DEBIAN_FRONTEND=noninteractive make install" || \
   echo "NOTE: crowsnest installer exit code tolerated (known unattended deviation)"
+
+if [ ! -f /etc/systemd/system/crowsnest.service ]; then
+  echo "NOTE: pi-run crowsnest install produced no unit; retrying as root with SUDO_USER=pi"
+  chown -R pi:pi /home/pi
+  ( cd /home/pi/crowsnest && \
+    SUDO_USER=pi CROWSNEST_UNATTENDED=1 DEBIAN_FRONTEND=noninteractive make install ) || \
+    echo "NOTE: root-run crowsnest installer exit code tolerated"
+  chown -R pi:pi /home/pi/printer_data 2>/dev/null || true
+fi
 
 # Crowsnest is required camera infrastructure: its service MUST exist.
 [ -f /etc/systemd/system/crowsnest.service ] || {

@@ -9,6 +9,10 @@ This tree is `machines/rift-525/` with **every 525 coordinate replaced by its
 derived 450 value**. The derivation, the coordinate space of each option and the
 list of values that must still be measured on the physical machine live in
 **[MAPPING.md](MAPPING.md)** — read it before editing any number here.
+Commissioning steps (endstop press test, plate origin, probe calibration, QGL/mesh
+with the evidence each step must produce): **[COMMISSIONING.md](COMMISSIONING.md)**.
+Cartographer install/plugin-pin trap and the scan/touch calibration path:
+**[CARTOGRAPHER.md](CARTOGRAPHER.md)**.
 
 Layout is unchanged from the parent overlay (include-based since 2026-11-15):
 

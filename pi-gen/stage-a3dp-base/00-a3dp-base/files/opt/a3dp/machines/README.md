@@ -1,13 +1,15 @@
 # Machine profiles
 
 First boot (`/usr/local/sbin/a3dp-firstboot`, log `/var/log/a3dp-firstboot.log`)
-picks ONE profile by hostname prefix, or by `A3DP_MACHINE=<profile>` in
+picks ONE profile by hostname prefix (matched case-insensitively — hostnames
+are lowercased first), or by `A3DP_MACHINE=<profile>` in
 `/boot/firmware/a3dp-machine.conf` (boot-partition marker wins):
 
 | Profile dir | Hostname match | Notes |
 |---|---|---|
 | `base/` | anything else | placeholder config only, no services |
 | `rift-525/` | `rift*`, `a3dp525*` | live-verified a3dp525 config; bed-gate daemon enabled via `services.list` |
+| `a3dp-450/` | `a3dp450*`, `a3dp-450*`, `*450*` | A3DP 450 build (450x450 bed, same toolhead). rift-525 config with the documented 525->450 mapping in `a3dp-450/MAPPING.md`; `geometry.conf` feeds the coordinate lint. Endstops/plate origin/magnet boxes are derived and must be verified per unit |
 | `meter-idex/` | `meter*`, `a3dpmeter*` | meter kit config; MCU serials are `@A3DP_MCU_*@` tokens filled from `/dev/serial/by-id` at first boot (never guessed) |
 | `beta-collector/` | `kit*`, `beta*` | data-collection kit (beta program, docs/beta-data-kit.md in print-monitoring): not a printer — the printer stack is switched off via `disable.list`; camera lane + `beta-kit-collector` only |
 
@@ -35,7 +37,9 @@ A profile dir carries:
 - optional `flash/`, `nginx/` — profile extras
 
 Provenance: rift-525 config = live a3dp525 tree as captured during the
-bed-gate deployment (t_1ce4ee85, live-verified 12/12); meter-idex config =
+bed-gate deployment (t_1ce4ee85, live-verified 12/12); a3dp-450 config =
+rift-525 overlay + the coordinate mapping in `a3dp-450/MAPPING.md`
+(derived 2026-12-08, t_a4eedc2f — not yet measured on a built 450); meter-idex config =
 deployed machine config layer (t_4aaea5a4, live 2026-11-03) with chip-id
 serials tokenized. Bench items (board rev, Y-endstop wiring, PRIM/SEC
 assignment) stay per the runbook — the image does not guess them.

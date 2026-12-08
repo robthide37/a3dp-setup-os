@@ -32,9 +32,13 @@ if [ -f "$CONF" ]; then
   [ -n "$PROFILE" ] && echo "profile from boot marker: $PROFILE"
 fi
 if [ -z "$PROFILE" ]; then
-  H=$(hostname)
+  # Hostnames are matched case-insensitively: Pi Imager writes mixed case
+  # ("A3dp-RIFT") and the original lowercase-only patterns silently fell
+  # through to base on the first customer unit (t_a4eedc2f).
+  H=$(hostname | tr '[:upper:]' '[:lower:]')
   case "$H" in
-    rift*|a3dp525*)  PROFILE=rift-525 ;;
+    a3dp450*|a3dp-450*|*450*) PROFILE=a3dp-450 ;;
+    rift*|*rift*|a3dp525*|*525*) PROFILE=rift-525 ;;
     meter*|a3dpmeter*) PROFILE=meter-idex ;;
     kit*|beta*)      PROFILE=beta-collector ;;
     *)               PROFILE=base ;;

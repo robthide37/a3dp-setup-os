@@ -30,6 +30,7 @@ Machine profiles shipped in the image (first boot selects ONE):
 | Profile | Matches hostname prefix | Deployed config |
 |---|---|---|
 | `rift-525` | `rift*`, `a3dp525*` | live-verified a3dp525 config (stm32f446 main + stm32g0b1 head0, by-id product-string paths), bed-gate macros + daemon (enabled), Cartographer/eddy probe config, timelapse |
+| `a3dp-450` | `a3dp450*`, `a3dp-450*`, `*450*` | A3DP 450 CoreXY (450x450 bed, same toolhead/Z travel as the Rift). Same config family as rift-525 with every 525 coordinate replaced by its derived 450 value — derivation and the values still to be measured on the unit are in `machines/a3dp-450/MAPPING.md` |
 | `meter-idex` | `meter*`, `a3dpmeter*` | meter kit config (Octopus Pro H723 + 2× LDO NiteHawk-36), Dual.cfg IDEX, euclid.cfg, mcu-flasher sections; MCU by-id paths tokenized — filled from live enumeration at first boot |
 | `beta-collector` | `kit*`, `beta*` | data-collection kit (Phase-0 beta program): NOT a printer — klipper/moonraker/klipper-mcu/mcu-flashd/bedgate/nginx are **disabled** via the profile disable list; crowsnest ustreamer :8080 (1080p MJPEG) + `beta-kit-collector` (60 s snapshots → ONNX verdicts → `~/kit-data/`) run instead. Detector venv + model are baked (`/opt/a3dp/detector-venv`, `/opt/a3dp/models`). Join our tailnet with `sudo a3dp-join` (prints the auth URL). Config: `/home/pi/beta-kit-collector/config.ini` |
 | `base` | anything else | placeholder config; all AI services off |
@@ -73,7 +74,7 @@ Machine profiles shipped in the image (first boot selects ONE):
 dd/Etcher and the card still activates — mount the card's boot (FAT) partition
 and drop two files before first boot:
 - `a3dp-machine.conf` containing `A3DP_MACHINE=<profile>` (`rift-525`,
-  `meter-idex`, or `base`) — the profile selector when Imager isn't there to
+  `a3dp-450`, `meter-idex`, or `base`) — the profile selector when Imager isn't there to
   set the hostname.
 - `a3dp-ssh.pub` with your public key(s), one per line — first boot installs
   them and enables sshd (LF or CRLF line endings both work; keys are deduped;
@@ -111,7 +112,7 @@ only, never in the fleet key or any image artifact.
 ### Overriding the profile without Imager
 
 Drop a file `a3dp-machine.conf` on the boot partition containing
-`A3DP_MACHINE=rift-525` (or `meter-idex`, `base`) — it wins over the hostname map.
+`A3DP_MACHINE=rift-525` (or `a3dp-450`, `meter-idex`, `base`) — it wins over the hostname map.
 
 ## Customer onboarding
 
@@ -267,6 +268,11 @@ klipper.service with `-a` UDS socket, timesync via systemd-timesyncd only).
   enumeration at first boot, never guessed.
 - **rift-525 config** ships the unit-tuned SAVE_CONFIG (bed mesh, bed PID) of the
   reference a3dp525 as family defaults; re-tune per unit at bench.
+- **a3dp-450 config** is derived, not measured: the coordinate mapping
+  (MAPPING.md) is exact, but `position_endstop` X/Y, the plate origin and the
+  25 magnet faulty-region boxes must be verified on each built unit before the
+  first QGL/mesh. The reference unit's 525-extent bed mesh is NOT shipped with
+  this profile (a saved mesh cannot be rescaled).
 - **rift-525 with the Cartographer probe not connected**: the probe MCU is
   `is_non_critical` — klippy reaches READY with a warning instead of halting.
 - **rift-525 MCU by-id names**: the config references the deterministic
@@ -293,6 +299,26 @@ klipper.service with `-a` UDS socket, timesync via systemd-timesyncd only).
   `klippy/plugins/cartographer.py` shim (same architecture as the live Rift).
   (v0.1.4 note: the pin moved from PyPI `1.10.1` to git `be45bdd` — see
   "What's new in v0.1.4"; PyPI 1.10.1 crashes at connect on this host pin.)
+
+## What's new in v0.1.5
+
+- **`a3dp-450` machine profile** (defect fix: the image only shipped
+  `base`/`meter-idex`/`rift-525`, so a 450 build activated as a 525 and every
+  QGL/bed mesh ran 525 coordinates on a 450 frame). The profile is the rift-525
+  overlay with a documented 525->450 mapping (`machines/a3dp-450/MAPPING.md`):
+  travel/endstops, QGL points + gantry corners, mesh bounds, the 25 magnet
+  faulty regions, axis-twist mesh, resonance points, `safe_z_home`, Euclid dock
+  and the START_PRINT prime path. Probe offsets are unchanged (same toolhead).
+  The reference unit's 525 bed mesh is stripped from the shipped SAVE_CONFIG.
+- **`tests/test_profile_coordinates.py`** — geometry lint over every profile with
+  a `geometry.conf`: probe-space options must land on the plate (>=5 mm inset)
+  and inside travel after the probe offset is subtracted; toolhead-space options
+  must be inside travel. This is the check that would have caught the 450 defect
+  without running a printer. Wired into CI ahead of the image build.
+- **First boot hostname match is case-insensitive** (`A3dp-RIFT` previously fell
+  through to `base`: the shipped case patterns only matched lowercase hostnames,
+  which is why the first customer unit depended on the boot marker). 450
+  selectors: `a3dp450*`, `a3dp-450*`, `*450*`.
 
 ## What's new in v0.1.4
 

@@ -302,6 +302,16 @@ klipper.service with `-a` UDS socket, timesync via systemd-timesyncd only).
 
 ## What's new in v0.1.5
 
+- **Build record** — built 2026-12-08 on the x86_64/qemu builder
+  (`/srv/a3dp-build`, pi-gen pin `c0d2c9f2`): `image_2026-12-08-a3dp-image.img.xz`,
+  1 740 792 960 bytes, sha256
+  `62c284e739c08ce6e89795ea981bd93c9a38f945798d21c46d833dcd18767cc8`
+  (`xz -t` + `sha256sum -c` both verified). Verified inside the mounted image:
+  `opt/a3dp/machines/a3dp-450/` present, endstop/max 450 with homing_speed
+  150/200 (not the temporary 25), `mesh_max 430,445`, 25 faulty regions,
+  firstboot selector `a3dp450*|a3dp-450*|*450*`, cartographer plugin
+  `1.11.0b1` (git `be45bdd`). Not published — `gh` is unauthenticated on the
+  builder; tagging/pushing is the release step.
 - **`a3dp-450` machine profile** (defect fix: the image only shipped
   `base`/`meter-idex`/`rift-525`, so a 450 build activated as a 525 and every
   QGL/bed mesh ran 525 coordinates on a 450 frame). The profile is the rift-525

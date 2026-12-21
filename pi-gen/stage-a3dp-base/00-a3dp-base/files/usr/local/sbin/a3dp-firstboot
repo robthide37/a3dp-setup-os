@@ -40,6 +40,7 @@ if [ -z "$PROFILE" ]; then
     a3dp450*|a3dp-450*|*450*) PROFILE=a3dp-450 ;;
     rift*|*rift*|a3dp525*|*525*) PROFILE=rift-525 ;;
     meter*|a3dpmeter*) PROFILE=meter-idex ;;
+    troodon*|a3dptr300*) PROFILE=troodon-jake ;;
     kit*|beta*)      PROFILE=beta-collector ;;
     *)               PROFILE=base ;;
   esac

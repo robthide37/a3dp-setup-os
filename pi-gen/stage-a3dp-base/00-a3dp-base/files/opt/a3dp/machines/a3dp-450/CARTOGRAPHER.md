@@ -95,7 +95,7 @@ Order for a fresh 450 (each step gated on the one before it):
 2. `PROBE_SETUP` (macro in `eddyprobe.cfg`) → `G28 X Y` +
    `CARTOGRAPHER_SCAN_CALIBRATE` (the eddy/scan model, ~3 min, nozzle stays
    above the plate).
-3. `BED_MESH_CALIBRATE` with the 450 bounds (`mesh_min 30,10`,
+3. `BED_MESH_CALIBRATE` with the 450 bounds (`mesh_min 40,10`,
    `mesh_max 430,445`) → validates reach and coverage without touching the
    plate.
 4. `PROBE_CALIBRATE` (macro) → `CARTOGRAPHER_TOUCH_CALIBRATE` (physical touch,
@@ -120,7 +120,7 @@ Order for a fresh 450 (each step gated on the one before it):
 | Item | Value | Why |
 |---|---|---|
 | `cartographer x_offset` / `y_offset` | `35` / `0` | same toolhead as the Rift — **not** rescaled |
-| `mesh_min` / `mesh_max` | `30,10` / `430,445` (probe space) | plate 450, probe offset applied by Klipper; toolhead reaches 395,445 |
+| `mesh_min` / `mesh_max` | `40,10` / `430,445` (probe space) | plate 450, probe offset applied by Klipper; toolhead reaches 5,10 … 395,445. `mesh_min` 40 keeps the nozzle at X=+5 (Nov 27 nozzle-crash margin; 30,10 put it at −5) |
 | QGL points | `80,80 / 80,375 / 375,375 / 375,80` (probe space) | 75 mm far inset preserved from the 525 build |
 | ATC mesh | `30,30 → 405,405` | 45 mm far inset preserved |
 | `zero_reference_position` | `260, 225` | bed centre in probe space (225 + 35) |

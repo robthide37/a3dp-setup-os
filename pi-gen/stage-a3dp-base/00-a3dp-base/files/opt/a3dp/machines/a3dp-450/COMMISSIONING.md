@@ -81,7 +81,7 @@ and re-run `tests/test_profile_coordinates.py`.
 
 ```
 QUAD_GANTRY_LEVEL     # 4 points, retries 5, tolerance 0.012
-BED_MESH_CALIBRATE    # 100x100 over 30,10 -> 430,445 (probe space)
+BED_MESH_CALIBRATE    # 100x100 over 40,10 -> 430,445 (probe space)
 ```
 Evidence to paste into the task card: the QGL result line (per-corner offsets and
 retry count), the mesh min/max/range, and a screenshot/JSON of the mesh. Any

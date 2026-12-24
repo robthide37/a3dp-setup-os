@@ -39,7 +39,7 @@ list. Both were rescaled so they agree either way.
 | `safe_z_home home_xy_position` | 262.5, 467.5 | X = bed centre; Y = 57.5 mm in from the back edge (Z homes on a back strip) | **225, 400** (bed centre X, 50 mm in from the back edge) |
 | `quad_gantry_level points` | 80,80 / 80,450 / 450,450 / 450,80 (probe) | preserve the bed-edge insets: near 80, far 525−450 = 75 ⇒ 450−75 = 375 | **80,80 / 80,375 / 375,375 / 375,80** (toolhead 45,80 … 340,375) |
 | `quad_gantry_level gantry_corners` | −68,−16 → 568,555 | min side is frame-absolute (unchanged); max side = travel_max + the same belt overhang (X 535+33, Y 526+29) | **−68,−16 → 483,479** |
-| `bed_mesh mesh_min` | 30,10 | near X is axis-limited (probe 30 ⇒ toolhead −5 = `position_min`); near Y = 10 mm bed inset | **30,10** |
+| `bed_mesh mesh_min` | 40,10 | near X is a nozzle margin, not the axis limit: the nozzle must stay on the plate. Probe 40 − `x_offset` 35 ⇒ toolhead X=+5; the old 30,10 ran the nozzle at −5 = `position_min` (the Nov 27 rift nozzle-crash fix, live on .219). Near Y = 10 mm bed inset | **40,10** (toolhead 5,10) |
 | `bed_mesh mesh_max` | 505,520 | far inset preserved: X 525−20 ⇒ 450−20 = 430; Y 525−5 ⇒ 450−5 = 445 | **430,445** (toolhead 395,445) |
 | `bed_mesh zero_reference_position` | 212.5, 212.5 | **probe**-space bed centre = bed centre + x_offset: (225+35, 225) | **260, 225** |
 | `faulty_region_1..25` | 5×5 grid, X 15/120/240/360/480, Y 5/120/240/360/480, boxes 40×50 | proportional scale ×450/525 = 0.85714 (grid is the 25-magnet magbed footprint) | **X 12.9/102.9/205.7/308.6/411.4, Y 4.3/102.9/205.7/308.6/411.4, boxes 34.3×42.9** |
